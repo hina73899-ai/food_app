@@ -1,0 +1,90 @@
+{
+  "project_info": {
+    "project_number": "765810483810",
+    "project_id": "dummy-fa8e4",
+    "storage_bucket": "dummy-fa8e4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:765810483810:android:20fd07add15d14f88e673b",
+        "android_client_info": {
+          "package_name": "com.example.firebase_tutorial"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "765810483810-9j9ufcfu4bmmh4pc4v3o270cvededlu1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCA_ZBh2EV-sfjIQiuBt7YLAYK1x0v8W0M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "765810483810-9j9ufcfu4bmmh4pc4v3o270cvededlu1.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "765810483810-0vtr82lsld74gapo0guqs20rpn9m2f8d.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.firebaseTutorial"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:765810483810:android:13490fba8c31c6188e673b",
+        "android_client_info": {
+          "package_name": "com.example.food_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "765810483810-v0h49jm99gs0fkao2vmkt5m8bm7d1ntg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.food_app",
+            "certificate_hash": "0f159677b6cf6a3b5b9fc2db4cdc866b09c84405"
+          }
+        },
+        {
+          "client_id": "765810483810-9j9ufcfu4bmmh4pc4v3o270cvededlu1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCA_ZBh2EV-sfjIQiuBt7YLAYK1x0v8W0M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "765810483810-9j9ufcfu4bmmh4pc4v3o270cvededlu1.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "765810483810-0vtr82lsld74gapo0guqs20rpn9m2f8d.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.firebaseTutorial"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
