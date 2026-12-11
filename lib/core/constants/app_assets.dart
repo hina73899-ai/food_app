@@ -1,4 +1,3 @@
-
 class AppAssets {
   static const String fontsLeague = 'LeagueSpartan-VariableFont_wght.ttf';
   static const String background = 'assets/images/background.png';

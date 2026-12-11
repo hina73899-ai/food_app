@@ -14,49 +14,113 @@ class LogInViewModels extends ChangeNotifier {
   // Loading State
   bool _isLoading = false;
   bool get isLoading => _isLoading;
+  String? _errorMessage;
+  String? get errorMessage => _errorMessage;
 
   // Firebase Instance
-  final FirebaseAuth _auth = FirebaseAuth.instance;
+  FirebaseAuth get _auth => FirebaseAuth.instance;
 
   // Login Function jo Firebase se connect karega
   Future<void> loginUser(BuildContext context, VoidCallback onSuccess) async {
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+    if (email.isEmpty || password.isEmpty) {
+      _showError(context, 'Please enter your email and password.');
+      return;
+    }
+    if (!email.contains('@')) {
+      _showError(context, 'Please enter a valid email address.');
+      return;
+    }
+
     try {
       _isLoading = true;
+      _errorMessage = null;
       notifyListeners();
 
-      // Firebase sign-in method
       await _auth.signInWithEmailAndPassword(
-        email: emailController.text.trim(),
-        password: passwordController.text.trim(),
+        email: email,
+        password: password,
       );
 
-      _isLoading = false;
-      notifyListeners();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Please enter your correct detail")),
-      );
-
-      // Agar login successful ho jaye toh next screen par jao
       onSuccess();
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text("sucessful login")));
     } on FirebaseAuthException catch (e) {
+      _showError(context, _firebaseMessage(e));
+    } catch (error, stackTrace) {
+      _showError(context, 'Login failed. Please try again.');
+      debugPrint('Login error: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    } finally {
       _isLoading = false;
       notifyListeners();
+    }
+  }
 
-      String errorMessage = "Login failed. Please try again.";
+  Future<void> signUp(
+    BuildContext context,
+    VoidCallback onSuccess,
+  ) async {
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+    if (email.isEmpty || password.isEmpty) {
+      _showError(context, 'Please enter your email and password.');
+      return;
+    }
+    if (!email.contains('@')) {
+      _showError(context, 'Please enter a valid email address.');
+      return;
+    }
+    if (password.length < 6) {
+      _showError(context, 'Password must be at least 6 characters.');
+      return;
+    }
 
-      if (e.code == 'user-not-found' || e.code == 'invalid-credential') {
-        errorMessage = "Incorrect email or password.";
-      } else if (e.code == 'wrong-password') {
-        errorMessage = "Wrong password entered.";
-      } else if (e.code == 'invalid-email') {
-        errorMessage = "The email address is badly formatted.";
+    try {
+      _isLoading = true;
+      _errorMessage = null;
+      notifyListeners();
+      await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      onSuccess();
+    } on FirebaseAuthException catch (error) {
+      _showError(context, _firebaseMessage(error));
+    } catch (error, stackTrace) {
+      _showError(context, 'Unable to create your account.');
+      debugPrint('Sign-up error: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> sendPasswordReset(BuildContext context) async {
+    final email = emailController.text.trim();
+    if (!email.contains('@')) {
+      _showError(context, 'Enter a valid email first.');
+      return;
+    }
+    try {
+      _isLoading = true;
+      _errorMessage = null;
+      notifyListeners();
+      await _auth.sendPasswordResetEmail(email: email);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Password reset email sent')),
+        );
       }
-
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(errorMessage)));
-      debugPrint(errorMessage);
+    } on FirebaseAuthException catch (error) {
+      _showError(context, _firebaseMessage(error));
+    } catch (error, stackTrace) {
+      _showError(context, 'Unable to send reset email.');
+      debugPrint('Password reset error: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
   }
 
@@ -146,6 +210,35 @@ class LogInViewModels extends ChangeNotifier {
       notifyListeners();
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text('Error: ${e.toString()}')));
+    }
+  }
+
+  void _showError(BuildContext context, String message) {
+    _errorMessage = message;
+    notifyListeners();
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    }
+  }
+
+  String _firebaseMessage(FirebaseAuthException error) {
+    switch (error.code) {
+      case 'user-not-found':
+      case 'invalid-credential':
+      case 'wrong-password':
+        return 'Incorrect email or password.';
+      case 'invalid-email':
+        return 'The email address is badly formatted.';
+      case 'email-already-in-use':
+        return 'An account already exists for this email.';
+      case 'weak-password':
+        return 'Password is too weak.';
+      case 'network-request-failed':
+        return 'No internet connection. Please try again.';
+      default:
+        return error.message ?? 'Authentication failed. Please try again.';
     }
   }
 

@@ -53,5 +53,4 @@ class SharedPrefService {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getStringList(_favouriteList) ?? [];
   }
-  
 }

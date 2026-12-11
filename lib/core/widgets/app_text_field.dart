@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:food_app/core/constants/app_colors.dart';
 import 'package:food_app/core/constants/app_text_styles.dart';
 
@@ -16,6 +16,9 @@ class AppTextField extends StatefulWidget {
   final TextInputType keyboardType;
   final double? width;
   final Color? fillColor;
+  final ValueChanged<String>? onChanged;
+  final int? maxLines;
+  final EdgeInsets? contentPadding;
 
   const AppTextField({
     super.key,
@@ -32,7 +35,9 @@ class AppTextField extends StatefulWidget {
     this.keyboardType = TextInputType.text,
     this.width,
     this.fillColor,
-    required EdgeInsets contentPadding,
+    this.onChanged,
+    this.maxLines,
+    this.contentPadding,
   });
 
   @override
@@ -40,7 +45,7 @@ class AppTextField extends StatefulWidget {
 }
 
 class _AppTextFieldState extends State<AppTextField> {
-  bool _obscure = true;
+  final bool _obscure = true;
 
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
@@ -55,44 +60,44 @@ class _AppTextFieldState extends State<AppTextField> {
     }
   }
 
-  Widget? _suffix() {
-    if (widget.isPassword) {
-      return IconButton(
-        icon: Icon(
-          _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-          color: AppColors.brown,
-        ),
-        onPressed: () => setState(() => _obscure = !_obscure),
-      );
-    }
-    if (widget.isDate) {
-      return const Icon(Icons.calendar_today_outlined, color: AppColors.brown);
-    }
-    if (widget.suffixIcon != null) {
-      if (widget.isSuffixCircle) {
-        return Padding(
-          padding: EdgeInsets.all(8),
-          child: GestureDetector(
-            // onTap: () {
-            //   widget.onSuffixTap;
-            // },
-            onTap: widget.onSuffixTap,
-            child: Container(
-              decoration: BoxDecoration(shape: BoxShape.circle),
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: widget.suffixIcon,
-              ),
-            ),
-          ),
-        );
-      } else {
-        widget.suffixIcon;
-        // onPressed: widget.onSuffixTap,
-      }
-    }
-    return null;
-  }
+  // Widget? _suffix() {
+  //   if (widget.isPassword) {
+  //     return IconButton(
+  //       icon: Icon(
+  //         _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+  //         color: AppColors.brown,
+  //       ),
+  //       onPressed: () => setState(() => _obscure = !_obscure),
+  //     );
+  //   }
+  //   if (widget.isDate) {
+  //     return const Icon(Icons.calendar_today_outlined, color: AppColors.brown);
+  //   }
+  //   if (widget.suffixIcon != null) {
+  //     if (widget.isSuffixCircle) {
+  //       return Padding(
+  //         padding: EdgeInsets.all(8),
+  //         child: GestureDetector(
+  //           // onTap: () {
+  //           //   widget.onSuffixTap;
+  //           // },
+  //           onTap: widget.onSuffixTap,
+  //           child: Container(
+  //             decoration: BoxDecoration(shape: BoxShape.circle),
+  //             child: Padding(
+  //               padding: const EdgeInsets.all(8.0),
+  //               child: widget.suffixIcon,
+  //             ),
+  //           ),
+  //         ),
+  //       );
+  //     } else {
+  //       widget.suffixIcon;
+  //       // onPressed: widget.onSuffixTap,
+  //     }
+  //   }
+  //   return null;
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +107,9 @@ class _AppTextFieldState extends State<AppTextField> {
         controller: widget.controller,
 
         validator: widget.validator,
+        onChanged: widget.onChanged,
         keyboardType: widget.keyboardType,
+        maxLines: widget.isPassword ? 1 : widget.maxLines,
         obscureText: widget.isPassword ? _obscure : false,
         readOnly: widget.isDate,
         onTap: widget.isDate ? _pickDate : null,
@@ -126,10 +133,9 @@ class _AppTextFieldState extends State<AppTextField> {
           suffix: widget.suffix,
           suffixIcon: widget.suffixIcon,
 
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 16,
-          ),
+          contentPadding:
+              widget.contentPadding ??
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(13),
             borderSide: BorderSide.none,

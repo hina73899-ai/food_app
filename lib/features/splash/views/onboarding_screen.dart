@@ -1,11 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:food_app/core/constants/app_colors.dart';
 import 'package:food_app/core/constants/app_text_styles.dart';
 import 'package:food_app/core/extentions/space_extention.dart';
 import 'package:food_app/core/widgets/app_button.dart';
 import 'package:food_app/features/splash/view_models/onboarding_view_model.dart';
-import 'package:food_app/routes/router_name.dart';
-import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 class OnboardingScreen extends StatelessWidget {
@@ -29,7 +27,7 @@ class _OnboardingContent extends StatefulWidget {
 
 class _OnboardingContentState extends State<_OnboardingContent> {
   void _navigateToNextScreen(BuildContext context) {
-    context.go(RouterName.mainScreen);
+    context.read<OnboardingViewModel>().navigateToNextScreen(context);
   }
 
   @override
@@ -41,9 +39,7 @@ class _OnboardingContentState extends State<_OnboardingContent> {
       return Scaffold(
         backgroundColor: AppColors.lightWhite,
         body: const Center(
-          child: CircularProgressIndicator(
-            color: AppColors.orangeBase,
-          ),
+          child: CircularProgressIndicator(color: AppColors.orangeBase),
         ),
       );
     }
@@ -72,11 +68,15 @@ class _OnboardingContentState extends State<_OnboardingContent> {
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stackTrace) =>
                                 Container(
-                              decoration: const BoxDecoration(
-                                color: AppColors.brown,
-                              ),
-                              child: const Icon(Icons.broken_image, size: 50, color: Colors.white),
-                            ),
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.brown,
+                                  ),
+                                  child: const Icon(
+                                    Icons.broken_image,
+                                    size: 50,
+                                    color: Colors.white,
+                                  ),
+                                ),
                           )
                         : Image.asset(
                             pageItem.image,
@@ -126,10 +126,7 @@ class _OnboardingContentState extends State<_OnboardingContent> {
             offset: const Offset(0, -30),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 32,
-                vertical: 24,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
               decoration: const BoxDecoration(
                 color: AppColors.lightWhite,
                 borderRadius: BorderRadius.only(
@@ -140,11 +137,7 @@ class _OnboardingContentState extends State<_OnboardingContent> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    currentPage.icon,
-                    size: 44,
-                    color: AppColors.orangeBase,
-                  ),
+                  Icon(currentPage.icon, size: 44, color: AppColors.orangeBase),
                   16.heightBox,
                   Text(
                     currentPage.title,

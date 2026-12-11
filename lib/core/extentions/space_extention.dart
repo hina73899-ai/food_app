@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 extension SpaceExtension on num {
   /// Vertical Space (SizedBox height)
@@ -6,7 +6,6 @@ extension SpaceExtension on num {
 
   /// Horizontal Space (SizedBox width)
   Widget get widthBox => SizedBox(width: toDouble());
-  
 }
 
 extension ResponsiveExtension on BuildContext {
@@ -33,7 +32,7 @@ extension PaddingExtension on BuildContext {
 // }
 extension ColorExtension on Color {
   /// Create a copy of the Color with a new opacity
-    Color withOp(double op) {
+  Color withOp(double op) {
     return withValues(alpha: op);
   }
 }

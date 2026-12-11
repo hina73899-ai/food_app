@@ -6,7 +6,7 @@ class AuthRepositories {
   Future<List<dynamic>> getApi() async {
     try {
       final url = 'https://dummyjson.com/recipes?limit=3';
-      
+
       // Apni custom NetworkServices ka get method use karein
       final response = await _services.get(url);
 
@@ -17,9 +17,6 @@ class AuthRepositories {
     }
   }
 }
-
-
-
 
 // class AuthRepositories {
 //   NetworkServices _services = NetworkServices();

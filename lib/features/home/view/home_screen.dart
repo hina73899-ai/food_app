@@ -1,42 +1,30 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:food_app/core/constants/app_colors.dart';
 import 'package:food_app/core/constants/app_text_styles.dart';
 import 'package:food_app/core/extentions/space_extention.dart';
 import 'package:food_app/core/widgets/app_text_field.dart';
+import 'package:food_app/features/home/models/food_model.dart';
+import 'package:food_app/features/home/providers/food_provider.dart';
+import 'package:food_app/features/home/view/food_detail_screen.dart';
+import 'package:provider/provider.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({
+    super.key,
+    required this.onCart,
+    required this.onProfile,
+  });
+
+  final VoidCallback onCart;
+  final VoidCallback onProfile;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final TextEditingController _searchController = TextEditingController();
-  int _navIndex = 0;
-  int _bannerIndex = 2;
+  final _searchController = TextEditingController();
 
-  final List<_Category> _categories = const [
-    _Category('Snacks', Icons.ramen_dining_outlined),
-    _Category('Meal', Icons.restaurant_outlined),
-    _Category('Vegan', Icons.eco_outlined),
-    _Category('Dessert', Icons.cake_outlined),
-    _Category('Drinks', Icons.local_drink_outlined),
-  ];
-
-  // Put images in assets/images/ and declare them in pubspec.yaml
-  final List<_Food> _bestSellers = const [
-    _Food('assets/images/sushi.jpg', r'$103.0'),
-    _Food('assets/images/curry.jpg', r'$50.0'),
-    _Food('assets/images/lasagna.jpg', r'$12.99'),
-    _Food('assets/images/cupcake.jpg', r'$8.20'),
-  ];
-
-  final List<_Food> _recommended = const [
-    _Food('assets/images/burger.jpg', r'$10.0', rating: '5.0'),
-    _Food('assets/images/spring_roll.jpg', r'$25.0', rating: '5.0'),
-  ];
-  final List favrt = [];
   @override
   void dispose() {
     _searchController.dispose();
@@ -45,114 +33,133 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<FoodProvider>();
+    final foods = provider.foods;
+
     return Scaffold(
       backgroundColor: AppColors.yellowBase,
-      body: Stack(
-        children: [
-          Column(
-            children: [
-              _buildHeader(context),
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  decoration: const BoxDecoration(
-                    color: AppColors.lightWhite,
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(36),
-                    ),
-                  ),
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 110),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildCategories(),
-                        18.heightBox,
-                        _buildSectionTitle('Best Seller', showViewAll: true),
-                        Divider(
-                          color: AppColors.orangeBase.withOp(0.3),
-                          height: 14,
-                          thickness: 1,
-                        ),
-                        8.heightBox,
-                        _buildBestSellers(),
-                        18.heightBox,
-                        _buildPromoBanner(),
-                        10.heightBox,
-                        _buildDots(),
-                        14.heightBox,
-                        _buildSectionTitle('Recommend'),
-                        12.heightBox,
-                        _buildRecommended(),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          Positioned(left: 0, right: 0, bottom: 0, child: _buildBottomNav()),
-        ],
-      ),
-    );
-  }
-
-  // ---- Header (uses AppTextField for search) ------------------------------
-  Widget _buildHeader(BuildContext context) {
-    // total width - side padding(32) - 3 icons(3*32) - gaps(2*8) - gap(12)
-    final double searchWidth = context.screenWidth - 32 - 96 - 16 - 12;
-
-    return SafeArea(
-      bottom: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+      body: SafeArea(
+        bottom: false,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                AppTextField(
-                  hintText: 'Search',
-                  controller: _searchController,
-                  width: searchWidth,
-                  fillColor: Colors.white,
-                  // borderRadius: 20,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-                  // suffixIcon: Icons.tune,
-                  suffixIcon: Icon(
-                    Icons.tune,
-                    color: AppColors.brown,
-                    size: 12,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: AppTextField(
+                          hintText: 'Search food',
+                          controller: _searchController,
+                          onChanged: provider.search,
+                          fillColor: Colors.white,
+                          suffixIcon: const Icon(
+                            Icons.search,
+                            color: AppColors.orangeBase,
+                          ),
+                        ),
+                      ),
+                      8.widthBox,
+                      _headerIcon(
+                        Icons.shopping_cart_outlined,
+                        widget.onCart,
+                        badge: provider.cartCount,
+                      ),
+                      8.widthBox,
+                      _headerIcon(Icons.person_outline, widget.onProfile),
+                    ],
                   ),
-                  isSuffixCircle: true,
-                  // suffixCircleColor: AppColors.orangeBase,
-                  onSuffixTap: () {
-                    // open filter
-                  },
-                ),
-                12.widthBox,
-                _circleIcon(Icons.shopping_cart_outlined),
-                8.widthBox,
-                _circleIcon(Icons.notifications_none),
-                8.widthBox,
-                _circleIcon(Icons.person_outline),
-              ],
-            ),
-            18.heightBox,
-            Text(
-              'Good Morning',
-              style: AppTextStyles.headingExtraBold24.copyWith(
-                color: Colors.white,
-                fontSize: 34,
-                height: 1.1,
+                  18.heightBox,
+                  Text(
+                    'Good Morning',
+                    style: AppTextStyles.headingExtraBold24.copyWith(
+                      color: Colors.white,
+                      fontSize: 32,
+                    ),
+                  ),
+                  Text(
+                    'Fresh meals are waiting for you',
+                    style: AppTextStyles.bodyMedium14.copyWith(
+                      color: AppColors.lightBlack,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
             ),
-            Text(
-              "Rise And Shine! It's Breakfast Time",
-              style: AppTextStyles.bodyMedium14.copyWith(
-                color: AppColors.orangeBase,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+            Expanded(
+              child: Container(
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  color: AppColors.lightWhite,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
+                ),
+                child: provider.isLoading && provider.allFoods.isEmpty
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.orangeBase,
+                        ),
+                      )
+                    : RefreshIndicator(
+                        color: AppColors.orangeBase,
+                        onRefresh: provider.loadFoods,
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+                          children: [
+                            if (provider.errorMessage != null)
+                              _ErrorBanner(
+                                message: provider.errorMessage!,
+                                onRetry: provider.loadFoods,
+                              ),
+                            _CategoryRow(
+                              selected: provider.category,
+                              onSelected: provider.selectCategory,
+                            ),
+                            20.heightBox,
+                            _SectionTitle(
+                              title: 'Popular food',
+                              onViewAll: () => provider.selectCategory('All'),
+                            ),
+                            12.heightBox,
+                            if (foods.isEmpty)
+                              const _EmptyState()
+                            else
+                              SizedBox(
+                                height: 220,
+                                child: ListView.separated(
+                                  scrollDirection: Axis.horizontal,
+                                  itemCount: foods.length,
+                                  separatorBuilder: (_, _) => 12.widthBox,
+                                  itemBuilder: (_, index) {
+                                    final food = foods[index];
+                                    return SizedBox(
+                                      width: 170,
+                                      child: _FoodCard(food: food),
+                                    );
+                                  },
+                                ),
+                              ),
+                            20.heightBox,
+                            Container(
+                              padding: const EdgeInsets.all(20),
+                              decoration: BoxDecoration(
+                                color: AppColors.orangeBase,
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                              child: const Text(
+                                'Taste something new today\n30% OFF',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
               ),
             ),
           ],
@@ -161,380 +168,239 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _circleIcon(IconData icon) {
-    return Container(
-      width: 32,
-      height: 32,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        shape: BoxShape.circle,
-        border: Border.all(color: AppColors.orangeBase, width: 1.2),
-      ),
-      child: Icon(icon, size: 17, color: AppColors.orangeBase),
-    );
-  }
-
-  // ---- Categories ---------------------------------------------------------
-  Widget _buildCategories() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: _categories.map((c) {
-        return Column(
-          children: [
-            Container(
-              width: 54,
-              height: 64,
-              decoration: BoxDecoration(
-                color: AppColors.primaryYellow,
-                borderRadius: BorderRadius.circular(30),
-              ),
-              child: Icon(c.icon, size: 30, color: AppColors.orangeBase),
-            ),
-            6.heightBox,
-            Text(
-              c.label,
-              style: AppTextStyles.bodyMedium14.copyWith(
-                fontSize: 12,
-                color: AppColors.lightBlack,
-              ),
-            ),
-          ],
-        );
-      }).toList(),
-    );
-  }
-
-  // ---- Section title ------------------------------------------------------
-  Widget _buildSectionTitle(String title, {bool showViewAll = false}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Widget _headerIcon(IconData icon, VoidCallback onTap, {int badge = 0}) {
+    return Stack(
+      clipBehavior: Clip.none,
       children: [
-        Text(
-          title,
-          style: AppTextStyles.headingExtraBold24.copyWith(
-            fontSize: 18,
-            color: AppColors.lightBlack,
+        IconButton(
+          onPressed: onTap,
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: AppColors.orangeBase,
           ),
+          icon: Icon(icon),
         ),
-        if (showViewAll)
-          GestureDetector(
-            onTap: () {},
-            child: Row(
-              children: [
-                Text(
-                  'View All',
-                  style: AppTextStyles.bodyMedium14.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.orangeBase,
-                  ),
-                ),
-                6.widthBox,
-                const Icon(
-                  Icons.chevron_right,
-                  size: 18,
-                  color: AppColors.orangeBase,
-                ),
-              ],
+        if (badge > 0)
+          Positioned(
+            right: -2,
+            top: -4,
+            child: CircleAvatar(
+              radius: 9,
+              backgroundColor: AppColors.lightBlack,
+              child: Text(
+                '$badge',
+                style: const TextStyle(fontSize: 10, color: Colors.white),
+              ),
             ),
           ),
       ],
     );
   }
-
-  // ---- Best sellers -------------------------------------------------------
-  Widget _buildBestSellers() {
-    return Row(
-      children: List.generate(_bestSellers.length, (i) {
-        return Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(
-              right: i == _bestSellers.length - 1 ? 0 : 8,
-            ),
-            child: AspectRatio(
-              aspectRatio: 0.68,
-              child: _FoodCard(food: _bestSellers[i], priceFontSize: 12),
-            ),
-          ),
-        );
-      }),
-    );
-  }
-
-  // ---- Promo banner -------------------------------------------------------
-  Widget _buildPromoBanner() {
-    return Container(
-      height: 100,
-      decoration: BoxDecoration(
-        color: AppColors.orangeBase,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          Positioned(top: -26, left: 70, child: _ring(60)),
-          Positioned(bottom: -22, left: -22, child: _ring(50)),
-          Positioned(
-            right: 0,
-            top: 0,
-            bottom: 0,
-            width: 170,
-            child: const ClipRRect(
-              borderRadius: BorderRadius.horizontal(
-                left: Radius.circular(50),
-                right: Radius.circular(24),
-              ),
-              child: _FoodImage('assets/images/pizza.jpg'),
-            ),
-          ),
-          Positioned(
-            left: 16,
-            top: 0,
-            bottom: 0,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Experience our\ndelicious new dish',
-                  style: AppTextStyles.bodyMedium14.copyWith(
-                    color: Colors.white,
-                    fontSize: 13,
-                    height: 1.2,
-                  ),
-                ),
-                4.heightBox,
-                Text(
-                  '30% OFF',
-                  style: AppTextStyles.headingExtraBold24.copyWith(
-                    color: Colors.white,
-                    fontSize: 26,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _ring(double size) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: AppColors.yellowBase, width: 8),
-      ),
-    );
-  }
-
-  Widget _buildDots() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(5, (i) {
-        final active = i == _bannerIndex;
-        return GestureDetector(
-          onTap: () => setState(() => _bannerIndex = i),
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 2),
-            width: active ? 18 : 14,
-            height: 4,
-            decoration: BoxDecoration(
-              color: active ? AppColors.orangeBase : AppColors.primaryYellow,
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ),
-        );
-      }),
-    );
-  }
-
-  // ---- Recommended --------------------------------------------------------
-  Widget _buildRecommended() {
-    return Row(
-      children: List.generate(_recommended.length, (i) {
-        return Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(right: i == 0 ? 10 : 0),
-            child: SizedBox(
-              height: 112,
-              child: _FoodCard(
-                food: _recommended[i],
-                priceFontSize: 13,
-                icon: favrt.contains(i)
-                    ? Icons.favorite
-                    : Icons.favorite_border_outlined,
-                onTap: () {
-                  if (favrt.contains(i)) {
-                    favrt.remove(i);
-                    setState(() {});
-                  } else {
-                    favrt.add(i);
-                    setState(() {});
-                  }
-                  print('favrt: $favrt');
-                },
-              ),
-            ),
-          ),
-        );
-      }),
-    );
-  }
-
-  // ---- Bottom navigation --------------------------------------------------
-  Widget _buildBottomNav() {
-    const icons = [
-      Icons.home_outlined,
-      Icons.room_service_outlined,
-      Icons.favorite_border,
-      Icons.assignment_outlined,
-      Icons.headset_mic_outlined,
-    ];
-
-    return Container(
-      height: 76,
-      padding: const EdgeInsets.only(bottom: 8),
-      decoration: const BoxDecoration(
-        color: AppColors.orangeBase,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: List.generate(icons.length, (i) {
-          final selected = i == _navIndex;
-          return GestureDetector(
-            onTap: () => setState(() => _navIndex = i),
-            behavior: HitTestBehavior.opaque,
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Icon(
-                icons[i],
-                size: 28,
-                color: selected
-                    ? AppColors.lightWhite
-                    : AppColors.lightWhite.withOp(0.8),
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
 }
 
-// ============================================================================
-// Models
-// ============================================================================
-class _Category {
-  final String label;
-  final IconData icon;
-  const _Category(this.label, this.icon);
-}
+class _CategoryRow extends StatelessWidget {
+  const _CategoryRow({required this.selected, required this.onSelected});
 
-class _Food {
-  final String image;
-  final String price;
-  final String? rating;
-  const _Food(this.image, this.price, {this.rating});
-}
-
-// ============================================================================
-// Reusable widgets
-// ============================================================================
-class _FoodImage extends StatelessWidget {
-  final String path;
-  const _FoodImage(this.path);
+  final String selected;
+  final ValueChanged<String> onSelected;
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset(
-      path,
-      fit: BoxFit.cover,
-      width: double.infinity,
-      height: double.infinity,
-      errorBuilder: (_, context, index) => Container(
-        color: AppColors.lightBlack,
-        child: Icon(Icons.fastfood, color: AppColors.lightWhite.withOp(0.5)),
+    const categories = ['All', 'American', 'Italian', 'Mediterranean'];
+    return SizedBox(
+      height: 42,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: categories.length,
+        separatorBuilder: (_, _) => 8.widthBox,
+        itemBuilder: (_, index) {
+          final category = categories[index];
+          final isSelected = category == selected;
+          return ChoiceChip(
+            label: Text(category),
+            selected: isSelected,
+            selectedColor: AppColors.orangeBase,
+            labelStyle: TextStyle(
+              color: isSelected ? Colors.white : AppColors.lightBlack,
+            ),
+            onSelected: (_) => onSelected(category),
+          );
+        },
       ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.title, required this.onViewAll});
+
+  final String title;
+  final VoidCallback onViewAll;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title,
+          style: AppTextStyles.headingExtraBold24.copyWith(fontSize: 20),
+        ),
+        TextButton(onPressed: onViewAll, child: const Text('View All')),
+      ],
     );
   }
 }
 
 class _FoodCard extends StatelessWidget {
-  final _Food food;
-  final double priceFontSize;
-  final VoidCallback? onTap;
-  final IconData? icon;
+  const _FoodCard({required this.food});
 
-  const _FoodCard({
-    required this.food,
-    required this.priceFontSize,
-    this.onTap,
-    this.icon,
-  });
+  final FoodModel food;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(22),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          _FoodImage(food.image),
-          if (food.rating != null)
-            Positioned(
-              top: 8,
-              left: 8,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      food.rating!,
-                      style: AppTextStyles.bodyMedium14.copyWith(
-                        fontSize: 10,
-                        color: AppColors.lightBlack,
+    final provider = context.watch<FoodProvider>();
+    return InkWell(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => FoodDetailScreen(food: food)),
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: const [
+            BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 3)),
+          ],
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  _FoodImage(food.image),
+                  Positioned(
+                    right: 8,
+                    top: 8,
+                    child: IconButton(
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: AppColors.orangeBase,
+                      ),
+                      onPressed: () => provider.toggleFavorite(food),
+                      icon: Icon(
+                        provider.isFavorite(food.id)
+                            ? Icons.favorite
+                            : Icons.favorite_border,
                       ),
                     ),
-                    2.widthBox,
-                    const Icon(Icons.star, size: 10, color: Colors.amber),
-                    3.widthBox,
-                    GestureDetector(
-                      onTap: onTap,
-                      child: Icon(icon, size: 10, color: AppColors.orangeBase),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          Positioned(
-            right: 0,
-            bottom: 8,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: const BoxDecoration(
-                color: AppColors.orangeBase,
-                borderRadius: BorderRadius.all(Radius.circular(10)),
-              ),
-              child: Text(
-                food.price,
-                style: AppTextStyles.bodyMedium14.copyWith(
-                  color: Colors.white,
-                  fontSize: priceFontSize,
-                  fontWeight: FontWeight.w700,
-                ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    food.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  4.heightBox,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '\$${food.price.toStringAsFixed(2)}',
+                        style: const TextStyle(
+                          color: AppColors.orangeBase,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          const Icon(Icons.star, size: 14, color: Colors.amber),
+                          Text(' ${food.rating.toStringAsFixed(1)}'),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-          ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FoodImage extends StatelessWidget {
+  const _FoodImage(this.url);
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    if (url.isEmpty) {
+      return Container(
+        color: AppColors.primaryYellow,
+        child: const Icon(Icons.restaurant, size: 52, color: AppColors.orangeBase),
+      );
+    }
+    return Image.network(
+      url,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => Container(
+        color: AppColors.primaryYellow,
+        child: const Icon(Icons.restaurant, size: 52, color: AppColors.orangeBase),
+      ),
+    );
+  }
+}
+
+class _ErrorBanner extends StatelessWidget {
+  const _ErrorBanner({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.lightOrange,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.wifi_off, color: AppColors.orangeBase),
+          10.widthBox,
+          Expanded(child: Text(message)),
+          TextButton(onPressed: onRetry, child: const Text('Retry')),
         ],
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.all(24),
+      child: Center(
+        child: Text('No food found. Try another search.'),
       ),
     );
   }

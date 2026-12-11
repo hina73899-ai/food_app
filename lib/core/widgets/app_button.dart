@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:food_app/core/constants/app_colors.dart';
 import 'package:food_app/core/constants/app_text_styles.dart';
 
@@ -10,7 +10,7 @@ class AppButton extends StatelessWidget {
   final double height;
   final double? width;
   final double borderRadius;
- 
+
   final IconData? icon; // Optional Icon parameter
   final double iconSize; // Optional Icon size
   final double spacing; // Icon aur Text ke darmiyan space
@@ -56,12 +56,8 @@ class AppButton extends StatelessWidget {
             ],
             Text(
               text,
-              style: AppTextStyles.button17.copyWith(
-                color: textColor,
-               
-              ),
+              style: AppTextStyles.button17.copyWith(color: textColor),
             ),
-            
           ],
         ),
       ),

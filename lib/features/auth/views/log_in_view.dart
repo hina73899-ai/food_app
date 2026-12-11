@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:food_app/core/constants/app_colors.dart';
 import 'package:food_app/core/constants/app_text_styles.dart';
 import 'package:food_app/core/extentions/space_extention.dart';
@@ -19,7 +19,7 @@ class LogInView extends StatefulWidget {
 }
 
 class _LogInViewState extends State<LogInView> {
- bool isTouch = false;
+  bool isTouch = false;
   @override
   Widget build(BuildContext context) {
     // final viewModel = context.watch<LogInViewModels>();
@@ -112,12 +112,15 @@ class _LogInViewState extends State<LogInView> {
                         ),
                         8.heightBox,
                         AppTextField(
-                          
                           hintText: 'example@example.com',
                           controller: viewModel.emailController,
                           keyboardType: TextInputType.emailAddress,
-                          
-                          width: double.infinity, contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 1)
+
+                          width: double.infinity,
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 1,
+                          ),
                         ),
                         20.heightBox,
 
@@ -137,7 +140,11 @@ class _LogInViewState extends State<LogInView> {
                           controller: viewModel.passwordController,
                           isPassword: true,
                           //see
-                          width: double.infinity, contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                          width: double.infinity,
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 16,
+                          ),
                         ),
                         10.heightBox,
 
@@ -146,7 +153,7 @@ class _LogInViewState extends State<LogInView> {
                           alignment: Alignment.centerRight,
                           child: TextButton(
                             onPressed: () {
-                              // Forgot Password logic
+                              context.go(RouterName.forgotPassword);
                             },
                             child: const Text(
                               'Forget Password',
@@ -165,15 +172,10 @@ class _LogInViewState extends State<LogInView> {
                         Center(
                           child: AppButton(
                             text: 'Log In',
-                            // onPressed: () {
-                            //   viewModel.loginUser(context, () {
-                            //     context.go(RouterName.homeScreen);
-                            //   }
-                            //   );
-                            //   // Login Action
-                            // },
                             onPressed: () {
-                              context.go(RouterName.homeScreen);
+                              viewModel.loginUser(context, () {
+                                context.go(RouterName.homeScreen);
+                              });
                             },
                             backgroundColor: AppColors.orangeBase,
                             textColor: AppColors.lightWhite,
@@ -251,7 +253,7 @@ class _LogInViewState extends State<LogInView> {
                             ),
                             GestureDetector(
                               onTap: () {
-                                // Navigate to Sign Up
+                                context.go(RouterName.signup);
                               },
                               child: const Text(
                                 'Sign Up',

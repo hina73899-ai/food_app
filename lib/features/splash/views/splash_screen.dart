@@ -1,14 +1,15 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:food_app/core/constants/app_assets.dart';
 import 'package:food_app/core/constants/app_colors.dart';
-import 'package:food_app/core/storage/shared_prefs_service.dart';
 import 'package:food_app/routes/router_name.dart';
 import 'package:go_router/go_router.dart'; // Next Screen Import
 
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  final bool isFirstTime;
+
+  const SplashScreen({super.key, required this.isFirstTime});
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -28,7 +29,9 @@ class _SplashScreenState extends State<SplashScreen> {
       //     MaterialPageRoute(builder: (context) => const OnboardingScreen()),
       //   );
       // }
-      context.go(RouterName.onboarding);
+      context.go(
+        widget.isFirstTime ? RouterName.onboarding : RouterName.mainScreen,
+      );
     });
   }
 
@@ -37,17 +40,6 @@ class _SplashScreenState extends State<SplashScreen> {
     _timer?.cancel(); // Memory leak se bachne ke liye timer cancel
     super.dispose();
   }
-  Future<void> checkInitialRoute(BuildContext context) async {
-  bool isFirstTime = await SharedPrefService.isFirstTimeUser();
-
-  if (context.mounted) {
-    if (isFirstTime) {
-      context.go(RouterName.onboarding);
-    } else {
-      context.go(RouterName.mainScreen);
-    }
-  }
-}
 
   @override
   Widget build(BuildContext context) {

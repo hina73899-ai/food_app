@@ -6,7 +6,6 @@ import 'package:food_app/core/services/base_services.dart';
 import 'package:food_app/core/services/exceptions/app_exception.dart';
 import 'package:http/http.dart' as http;
 
-
 class NetworkServices implements BaseServices {
   NetworkServices({http.Client? client}) : _client = client ?? http.Client();
 
@@ -556,9 +555,7 @@ class NetworkServices implements BaseServices {
 
   @override
   Future<dynamic> get(String url, {Map<String, String>? headers}) {
-    return _request(
-      () => _client.get(Uri.parse(url), headers: headers),
-    );
+    return _request(() => _client.get(Uri.parse(url), headers: headers));
   }
 
   // ---------------------------------------------------------------------------
@@ -624,8 +621,6 @@ class NetworkServices implements BaseServices {
 
   @override
   Future<dynamic> delete(String url, {Map<String, String>? headers}) {
-    return _request(
-      () => _client.delete(Uri.parse(url), headers: headers),
-    );
+    return _request(() => _client.delete(Uri.parse(url), headers: headers));
   }
 }

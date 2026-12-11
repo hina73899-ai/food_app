@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:food_app/core/constants/app_assets.dart';
 import 'package:food_app/core/storage/shared_prefs_service.dart';
 import 'package:food_app/features/splash/models/onboarding_models.dart';
@@ -30,20 +30,7 @@ class OnboardingViewModel extends ChangeNotifier {
   }
 
   // Dynamic pages list jo pehle static hogi ya API se update hogi
-  List<OnboardingModel> pages = [
-    // const OnboardingModel(
-    //   image: AppAssets.food,
-    //   icon: Icons.receipt_long_outlined,
-    //   title: 'Order For Food',
-    //   description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna.',
-    // ),
-    // const OnboardingModel(
-    //   image: AppAssets.food,
-    //   icon: Icons.credit_card_outlined,
-    //   title: 'Easy Payment',
-    //   description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna.',
-    // ),
-  ];
+  List<OnboardingModel> pages = [];
 
   OnboardingViewModel() {
     loadOnboardingData();
@@ -71,7 +58,7 @@ class OnboardingViewModel extends ChangeNotifier {
     } catch (e) {
       isLoading = false;
       errorMessage = e.toString();
-      // Error aane par static fallback pages use honge jo already defined hain
+      pages = _fallbackPages();
       notifyListeners();
     }
   }
@@ -94,11 +81,33 @@ class OnboardingViewModel extends ChangeNotifier {
     super.dispose();
   }
 
+  List<OnboardingModel> _fallbackPages() => const [
+    OnboardingModel(
+      image: AppAssets.food,
+      icon: Icons.restaurant_menu,
+      title: 'Discover Food',
+      description: 'Explore fresh meals and popular recipes in one place.',
+    ),
+    OnboardingModel(
+      image: AppAssets.food,
+      icon: Icons.favorite_outline,
+      title: 'Save Favorites',
+      description: 'Keep your favorite dishes ready for your next order.',
+    ),
+    OnboardingModel(
+      image: AppAssets.food,
+      icon: Icons.delivery_dining,
+      title: 'Easy Ordering',
+      description: 'Build a cart and enjoy a simple demo checkout.',
+    ),
+  ];
+
   void navigateToNextScreen(BuildContext context) async {
     await SharedPrefService.setOnboardingCompleted();
 
     if (context.mounted) {
       context.go(RouterName.mainScreen);
     }
+
   }
 }

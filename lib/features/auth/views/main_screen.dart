@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:food_app/core/constants/app_assets.dart';
 import 'package:food_app/core/constants/app_colors.dart';
 import 'package:food_app/core/constants/app_text_styles.dart';
@@ -67,8 +67,7 @@ class MainScreen extends StatelessWidget {
                 backgroundColor: AppColors.primaryYellow,
                 textColor: AppColors.orangeBase,
                 onPressed: () {
-                  // Navigator.pushNamed(context, favourite - item());
-                  context.go(RouterName.favouriteItem);
+                  context.go(RouterName.signup);
                 },
               ),
               32.heightBox,
