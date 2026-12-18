@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:food_app/core/constants/app_colors.dart';
 import 'package:food_app/core/extentions/space_extention.dart';
 import 'package:food_app/core/widgets/app_button.dart';
+import 'package:food_app/features/auth/view_models/log_in_view_models.dart';
 import 'package:food_app/routes/router_name.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 class SetFingerprintScreen extends StatefulWidget {
   const SetFingerprintScreen({super.key});
@@ -73,7 +75,7 @@ class _SetFingerprintScreenState extends State<SetFingerprintScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Text(
-                      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore.",
+                      "Place your finger on the scanner",
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.grey, fontSize: 14),
                     ),
@@ -82,9 +84,11 @@ class _SetFingerprintScreenState extends State<SetFingerprintScreen> {
                     // Fingerprint Icon with GestureDetector
                     GestureDetector(
                       onTap: () {
-                        setState(() {
-                          // Click karne par state toggle ho jaye gi
-                          _isTouched = !_isTouched;
+                        final viewModel = context.read<LogInViewModels>();
+                        viewModel.authenticateUser(context, () {
+                          setState(() {
+                            _isTouched = true;
+                          });
                         });
                       },
                       child: Icon(
@@ -106,16 +110,23 @@ class _SetFingerprintScreenState extends State<SetFingerprintScreen> {
                             text: "Skip",
                             textColor: AppColors.orangeBase,
                             backgroundColor: AppColors.lightOrange,
-                            onPressed: () {},
+                            onPressed: () {
+                              context.go(RouterName.homeScreen);
+                            },
                           ),
                         ),
                         16.widthBox,
                         Expanded(
                           child: AppButton(
-                            text: "Continous",
+                            text: "Continue",
                             textColor: AppColors.lightWhite,
                             backgroundColor: AppColors.orangeBase,
-                            onPressed: () {},
+                            onPressed: () {
+                              final viewModel = context.read<LogInViewModels>();
+                              viewModel.authenticateUser(context, () {
+                                context.go(RouterName.homeScreen);
+                              });
+                            },
                           ),
                         ),
                       ],

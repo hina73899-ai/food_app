@@ -14,6 +14,7 @@ class AppButton extends StatelessWidget {
   final IconData? icon; // Optional Icon parameter
   final double iconSize; // Optional Icon size
   final double spacing; // Icon aur Text ke darmiyan space
+  final bool isLoading;
 
   const AppButton({
     super.key,
@@ -27,6 +28,7 @@ class AppButton extends StatelessWidget {
     this.icon, // Optional (Null by default)
     this.iconSize = 24,
     this.spacing = 8,
+    this.isLoading = false,
   });
 
   @override
@@ -44,13 +46,24 @@ class AppButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(borderRadius),
           ),
         ),
-        onPressed: onPressed,
+        onPressed: isLoading ? null : onPressed,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (isLoading) ...[
+              SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(textColor),
+                ),
+              ),
+              SizedBox(width: spacing),
+            ],
             // Agar icon pass kiya hoga tabhi show hoga
-            if (icon != null) ...[
+            if (!isLoading && icon != null) ...[
               Icon(icon, color: textColor, size: iconSize),
               SizedBox(width: spacing),
             ],

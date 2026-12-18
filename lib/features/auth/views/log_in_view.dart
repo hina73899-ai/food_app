@@ -8,6 +8,7 @@ import 'package:food_app/features/auth/view_models/log_in_view_models.dart';
 import 'package:food_app/routes/router_name.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 // import 'package:food_app/features/views/login_view_models';
 
@@ -33,14 +34,14 @@ class _LogInViewState extends State<LogInView> {
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               child: Row(
                 children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: const Icon(
-                      Icons.arrow_back_ios,
-                      color: AppColors.orangeBase,
-                      size: 20,
-                    ),
-                  ),
+                  // GestureDetector(
+                  //   onTap: () => Navigator.pop(context),
+                  //   child: const Icon(
+                  //     Icons.arrow_back_ios,
+                  //     color: AppColors.orangeBase,
+                  //     size: 20,
+                  //   ),
+                  // ),
                   const Expanded(
                     child: Text(
                       'Log In',
@@ -92,7 +93,7 @@ class _LogInViewState extends State<LogInView> {
 
                         // Description
                         Text(
-                          'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+                          'Enter your email and password to log in',
                           style: AppTextStyles.bodyMedium14.copyWith(
                             color: AppColors.brown.withValues(alpha: 0.7),
                             height: 1.4,
@@ -156,7 +157,7 @@ class _LogInViewState extends State<LogInView> {
                               context.go(RouterName.forgotPassword);
                             },
                             child: const Text(
-                              'Forget Password',
+                              'Forgot Password',
                               style: TextStyle(
                                 fontFamily: AppTextStyles.leagueSpartan,
                                 fontSize: 14,
@@ -171,7 +172,10 @@ class _LogInViewState extends State<LogInView> {
                         // Log In Button
                         Center(
                           child: AppButton(
-                            text: 'Log In',
+                            text: viewModel.isLoading
+                                ? 'Logging in...'
+                                : 'Log In',
+                            isLoading: viewModel.isLoading,
                             onPressed: () {
                               viewModel.loginUser(context, () {
                                 context.go(RouterName.homeScreen);
@@ -203,13 +207,47 @@ class _LogInViewState extends State<LogInView> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            _buildSocialIcon(Icons.g_mobiledata, () {
-                              viewModel.signInWithGoogle(context, () {
-                                context.go(RouterName.homeScreen);
-                              });
-                            }),
-                            16.widthBox,
-                            _buildSocialIcon(Icons.facebook, () {}),
+                            GestureDetector(
+                              onTap: () {
+                                if (viewModel.isGoogleLoading) return;
+                                viewModel.signInWithGoogle(context, () {
+                                  context.go(RouterName.homeScreen);
+                                });
+                              },
+                              child: Container(
+                                height: 48,
+                                width: 48,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: AppColors.orangeBase,
+                                    width: 1.5,
+                                  ),
+                                  color: AppColors.lightWhite,
+                                ),
+                                alignment: Alignment.center,
+                                child: viewModel.isGoogleLoading
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                                AppColors.orangeBase,
+                                              ),
+                                        ),
+                                      )
+                                    : SvgPicture.asset(
+                                        'assets/icons/google (4).svg',
+                                        width: 24,
+                                        height: 24,
+                                        fit: BoxFit.contain,
+                                      ),
+                              ),
+                            ),
+                            // 16.widthBox,
+                            // _buildSocialIcon(Icons.facebook, () {}),
                             16.widthBox,
                             GestureDetector(
                               onTap: () async {
@@ -217,7 +255,7 @@ class _LogInViewState extends State<LogInView> {
                                   isTouch = true;
                                 });
                                 await viewModel.authenticateUser(context, () {
-                                  context.go(RouterName.fingerprintView);
+                                  context.go(RouterName.homeScreen);
                                 });
                               },
                               child: Container(
@@ -228,6 +266,7 @@ class _LogInViewState extends State<LogInView> {
                                   shape: BoxShape.circle,
                                   border: BoxBorder.all(
                                     color: AppColors.orangeBase,
+                                    width: 1.5,
                                   ),
                                 ),
                                 child: Icon(
@@ -275,26 +314,6 @@ class _LogInViewState extends State<LogInView> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  // Social / Authentication Icon Helper Widget
-  Widget _buildSocialIcon(IconData icon, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 48,
-        width: 48,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: AppColors.orangeBase.withValues(alpha: 0.3),
-            width: 1.5,
-          ),
-          color: AppColors.lightWhite,
-        ),
-        child: Icon(icon, color: AppColors.orangeBase, size: 26),
       ),
     );
   }

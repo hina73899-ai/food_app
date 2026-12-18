@@ -17,8 +17,16 @@ class NetworkServices implements BaseServices {
 
   Future<dynamic> _request(Future<http.Response> Function() request) async {
     try {
-      final response = await request();
+      final response = await request().timeout(
+        const Duration(seconds: 15),
+        onTimeout: () => throw const RequestTimeoutException(
+          'The server is taking too long to respond. Please try again.',
+        ),
+      );
       return _handleResponse(response);
+    } on RequestTimeoutException catch (e, stackTrace) {
+      debugPrint('Request timeout: ${e.message}');
+      Error.throwWithStackTrace(e, stackTrace);
     } on SocketException catch (e, stackTrace) {
       const exception = ConnectionException(
         'No internet connection. Please check your network.',

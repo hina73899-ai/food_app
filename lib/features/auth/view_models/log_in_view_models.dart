@@ -2,10 +2,17 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_sign_in/google_sign_in.dart';
+import 'package:food_app/core/services/exceptions/app_exception.dart';
+import 'package:food_app/features/auth/repositories/auth_repository.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class LogInViewModels extends ChangeNotifier {
+  LogInViewModels({AuthRepository? repository})
+    : _repository = repository ?? AuthRepository();
+
+  final AuthRepository _repository;
+
   // Text Controllers
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
@@ -14,14 +21,15 @@ class LogInViewModels extends ChangeNotifier {
   // Loading State
   bool _isLoading = false;
   bool get isLoading => _isLoading;
+  bool _isGoogleLoading = false;
+  bool get isGoogleLoading => _isGoogleLoading;
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
 
-  // Firebase Instance
-  FirebaseAuth get _auth => FirebaseAuth.instance;
-
   // Login Function jo Firebase se connect karega
   Future<void> loginUser(BuildContext context, VoidCallback onSuccess) async {
+    if (_isLoading) return;
+
     final email = emailController.text.trim();
     final password = passwordController.text;
     if (email.isEmpty || password.isEmpty) {
@@ -38,14 +46,16 @@ class LogInViewModels extends ChangeNotifier {
       _errorMessage = null;
       notifyListeners();
 
-      await _auth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+      await _repository.signIn(email: email, password: password);
 
+      if (!context.mounted) return;
+      _isLoading = false;
+      notifyListeners();
       onSuccess();
     } on FirebaseAuthException catch (e) {
       _showError(context, _firebaseMessage(e));
+    } on RequestTimeoutException catch (error) {
+      _showError(context, error.message);
     } catch (error, stackTrace) {
       _showError(context, 'Login failed. Please try again.');
       debugPrint('Login error: $error');
@@ -56,10 +66,7 @@ class LogInViewModels extends ChangeNotifier {
     }
   }
 
-  Future<void> signUp(
-    BuildContext context,
-    VoidCallback onSuccess,
-  ) async {
+  Future<void> signUp(BuildContext context, VoidCallback onSuccess) async {
     final email = emailController.text.trim();
     final password = passwordController.text;
     if (email.isEmpty || password.isEmpty) {
@@ -79,13 +86,12 @@ class LogInViewModels extends ChangeNotifier {
       _isLoading = true;
       _errorMessage = null;
       notifyListeners();
-      await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+      await _repository.signUp(email: email, password: password);
       onSuccess();
     } on FirebaseAuthException catch (error) {
       _showError(context, _firebaseMessage(error));
+    } on RequestTimeoutException catch (error) {
+      _showError(context, error.message);
     } catch (error, stackTrace) {
       _showError(context, 'Unable to create your account.');
       debugPrint('Sign-up error: $error');
@@ -106,7 +112,7 @@ class LogInViewModels extends ChangeNotifier {
       _isLoading = true;
       _errorMessage = null;
       notifyListeners();
-      await _auth.sendPasswordResetEmail(email: email);
+      await _repository.sendPasswordReset(email);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Password reset email sent')),
@@ -114,6 +120,8 @@ class LogInViewModels extends ChangeNotifier {
       }
     } on FirebaseAuthException catch (error) {
       _showError(context, _firebaseMessage(error));
+    } on RequestTimeoutException catch (error) {
+      _showError(context, error.message);
     } catch (error, stackTrace) {
       _showError(context, 'Unable to send reset email.');
       debugPrint('Password reset error: $error');
@@ -128,40 +136,51 @@ class LogInViewModels extends ChangeNotifier {
     BuildContext context,
     VoidCallback onSuccess,
   ) async {
+    if (_isGoogleLoading) return;
+
     try {
-      _isLoading = true;
+      _isGoogleLoading = true;
       notifyListeners();
 
-      // 1. Singleton instance access karein aur initialize karein
-      final googleSignIn = GoogleSignIn.instance;
-      await googleSignIn.initialize();
+      await _repository.signInWithGoogle();
 
-      // 2. naya authenticate() method call karein
-      final GoogleSignInAccount googleUser = await googleSignIn.authenticate();
-
-      // 3. Auth details get karein
-      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
-
-      // 4. Firebase credentials create karein
-      final credential = GoogleAuthProvider.credential(
-        idToken: googleAuth.idToken,
-      );
-
-      // 5. Firebase mein sign in karein
-      await _auth.signInWithCredential(credential);
-
-      _isLoading = false;
+      if (!context.mounted) return;
+      _isGoogleLoading = false;
       notifyListeners();
-
       onSuccess();
-    } catch (e) {
-      _isLoading = false;
+    } on GoogleSignInException catch (error) {
+      _isGoogleLoading = false;
       notifyListeners();
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Google Login Failed: ${e.toString()}')),
-      );
-      debugPrint(e.toString());
+      if (error.code == GoogleSignInExceptionCode.canceled ||
+          error.code == GoogleSignInExceptionCode.interrupted) {
+        _showError(context, 'Google sign-in was canceled.');
+      } else if (error.code ==
+          GoogleSignInExceptionCode.clientConfigurationError) {
+        _showError(context, 'Google sign-in is not configured for this app.');
+      } else if (error.code == GoogleSignInExceptionCode.uiUnavailable) {
+        _showError(context, 'Google sign-in is unavailable right now.');
+      } else {
+        _showError(context, 'Google sign-in failed. Please try again.');
+      }
+    } on FirebaseAuthException catch (error) {
+      _isGoogleLoading = false;
+      notifyListeners();
+      _showError(context, _firebaseMessage(error));
+    } on RequestTimeoutException catch (error) {
+      _isGoogleLoading = false;
+      notifyListeners();
+      _showError(context, error.message);
+    } catch (e, stackTrace) {
+      _isGoogleLoading = false;
+      notifyListeners();
+      _showError(context, 'Google login failed. Please try again.');
+      debugPrint('Google login error: $e');
+      debugPrintStack(stackTrace: stackTrace);
+    } finally {
+      if (_isGoogleLoading) {
+        _isGoogleLoading = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -174,24 +193,25 @@ class LogInViewModels extends ChangeNotifier {
       notifyListeners();
 
       // 1. Check karein ke device par biometric available hai ya nahi
-      bool canCheckBiometrics = await _localAuth.canCheckBiometrics;
-      bool isSupported = await _localAuth.isDeviceSupported();
+      final isSupported = await _localAuth.isDeviceSupported();
+      final availableBiometrics = await _localAuth.getAvailableBiometrics();
 
-      if (!canCheckBiometrics && !isSupported) {
+      if (!isSupported || availableBiometrics.isEmpty) {
         _isLoading = false;
         notifyListeners();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Biometrics not supported on this device'),
-          ),
+        _showError(
+          context,
+          'Fingerprint is not available or set up on this device. '
+          'Please continue with email and password.',
         );
         return;
       }
 
       // 2. Phone ka fingerprint popup open karein
-      bool didAuthenticate = await _localAuth.authenticate(
-        localizedReason:
-            'Please authenticate with your fingerprint to continue',
+      final didAuthenticate = await _localAuth.authenticate(
+        localizedReason: 'Place your finger on the sensor to continue',
+        biometricOnly: true,
+        persistAcrossBackgrounding: true,
       );
 
       _isLoading = false;
@@ -201,15 +221,26 @@ class LogInViewModels extends ChangeNotifier {
       if (didAuthenticate) {
         onSuccess(); // Success callback (Next screen par jane ke liye)
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Fingerprint authentication failed')),
-        );
+        _showError(context, 'Fingerprint not recognized. Please try again.');
       }
-    } catch (e) {
+    } catch (_) {
       _isLoading = false;
       notifyListeners();
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Error: ${e.toString()}')));
+      _showError(
+        context,
+        'Unable to use fingerprint right now. '
+        'Please try again or use email and password.',
+      );
+    }
+  }
+
+  Future<bool> hasBiometricSupport() async {
+    try {
+      final isSupported = await _localAuth.isDeviceSupported();
+      final availableBiometrics = await _localAuth.getAvailableBiometrics();
+      return isSupported && availableBiometrics.isNotEmpty;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -217,9 +248,11 @@ class LogInViewModels extends ChangeNotifier {
     _errorMessage = message;
     notifyListeners();
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+        );
     }
   }
 

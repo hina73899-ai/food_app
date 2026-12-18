@@ -4,6 +4,8 @@ import 'package:food_app/core/extentions/space_extention.dart';
 import 'package:food_app/core/widgets/app_button.dart';
 import 'package:food_app/core/widgets/app_text_field.dart';
 import 'package:food_app/features/auth/view_models/log_in_view_models.dart';
+import 'package:food_app/routes/router_name.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 class ForgotPasswordView extends StatelessWidget {
@@ -17,6 +19,10 @@ class ForgotPasswordView extends StatelessWidget {
         backgroundColor: AppColors.yellowBase,
         foregroundColor: Colors.white,
         title: const Text('Forgot password'),
+        leading: IconButton(
+          onPressed: () => context.go(RouterName.loginView),
+          icon: const Icon(Icons.arrow_back),
+        ),
       ),
       body: Container(
         width: double.infinity,

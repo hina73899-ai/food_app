@@ -40,7 +40,8 @@ class MainScreen extends StatelessWidget {
 
               // Description Text
               Text(
-                'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod.',
+                // 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod.',
+                'Enjoy your favorite meals and tasty food with ease from our app!',
                 textAlign: TextAlign.center,
                 style: AppTextStyles.bodyMedium14.copyWith(
                   color: AppColors.lightWhite,
